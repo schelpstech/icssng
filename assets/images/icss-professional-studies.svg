@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" role="img" aria-labelledby="title desc">
+  <title id="title">ICSS professional studies</title>
+  <desc id="desc">A refined illustration of a shield, evidence analysis, justice, research, and strategic security.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071a35"/><stop offset="1" stop-color="#15365d"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4c65c"/><stop offset="1" stop-color="#c88a16"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dy="18" stdDeviation="18" flood-color="#020b18" flood-opacity=".28"/></filter>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+  </defs>
+  <rect width="900" height="760" rx="20" fill="url(#bg)"/><rect width="900" height="760" rx="20" fill="url(#grid)"/>
+  <circle cx="780" cy="90" r="230" fill="#d99f25" opacity=".08"/><circle cx="90" cy="700" r="260" fill="#fff" opacity=".035"/>
+  <g fill="none" stroke="#d9a22c" stroke-width="2" opacity=".42"><path d="M72 132h170M658 628h170"/><circle cx="72" cy="132" r="6" fill="#d9a22c"/><circle cx="828" cy="628" r="6" fill="#d9a22c"/><path d="M710 168l48 44 58-76M98 586l76-52 62 42"/><circle cx="710" cy="168" r="7" fill="#d9a22c"/><circle cx="758" cy="212" r="7" fill="#d9a22c"/><circle cx="816" cy="136" r="7" fill="#d9a22c"/></g>
+  <g filter="url(#shadow)"><path d="M450 105c91 59 178 65 230 69v179c0 143-91 235-230 302-139-67-230-159-230-302V174c52-4 139-10 230-69z" fill="#fff" fill-opacity=".97"/><path d="M450 136c75 45 145 55 194 61v153c0 117-72 197-194 260-122-63-194-143-194-260V197c49-6 119-16 194-61z" fill="none" stroke="url(#gold)" stroke-width="10"/></g>
+  <g fill="none" stroke="#0b284b" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="10"><path d="M450 248v160M368 283h164M390 285l-39 76h78l-39-76M510 285l-39 76h78l-39-76"/><path d="M405 420h90M378 446h144"/></g><g transform="translate(450 505)" stroke-width="9"><circle cx="-18" cy="-10" r="42"/><path d="M13 21l43 43"/><path d="M-35-9l12 13 25-30" stroke="#d99f25"/></g></g>
+  <g font-family="Arial, sans-serif" text-anchor="middle"><text x="450" y="65" fill="#f4c65c" font-size="18" font-weight="700" letter-spacing="5">KNOWLEDGE • INTEGRITY • SERVICE</text><text x="450" y="705" fill="#fff" font-size="28" font-weight="700" letter-spacing="2">CRIMINOLOGY &amp; STRATEGIC STUDIES</text><text x="450" y="734" fill="#b9c7d7" font-size="15" letter-spacing="4">EVIDENCE-LED PROFESSIONAL EDUCATION</text></g>
+  <g fill="#d99f25"><circle cx="170" cy="250" r="7"/><circle cx="730" cy="485" r="7"/></g><g fill="#fff" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2" opacity=".82"><text x="70" y="225">INVESTIGATION</text><text x="650" y="520">SECURITY</text></g>
+</svg>
