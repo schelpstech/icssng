@@ -61,8 +61,15 @@ if ($formType === 'registration' && $phone === '') {
 $config = require __DIR__ . '/mail-config.php';
 $recipient = filter_var($config['recipient'] ?? '', FILTER_VALIDATE_EMAIL);
 $fromEmail = filter_var($config['from_email'] ?? '', FILTER_VALIDATE_EMAIL);
-if ($recipient === false || $fromEmail === false) {
-    error_log('ICSS mail configuration is incomplete. Set ICSS_CONTACT_EMAIL and ICSS_FROM_EMAIL.');
+$smtp = $config['smtp'] ?? [];
+$validEncryption = in_array($smtp['encryption'] ?? '', ['tls', 'ssl', 'none'], true);
+$validSmtp = !empty($smtp['host'])
+    && ($smtp['port'] ?? 0) >= 1
+    && ($smtp['port'] ?? 0) <= 65535
+    && $validEncryption
+    && (empty($smtp['auth']) || (!empty($smtp['username']) && !empty($smtp['password'])));
+if ($recipient === false || $fromEmail === false || !$validSmtp) {
+    error_log('ICSS SMTP configuration is incomplete or invalid. Check the ICSS_* values in .env.');
     respond(503, false, 'Email delivery is being configured. Please contact ICSS by phone for immediate assistance.');
 }
 
@@ -94,16 +101,19 @@ $lines[] = 'Submitted: ' . date(DATE_RFC2822);
 $lines[] = 'IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'Unknown');
 
 $subject = '[ICSS Website] ' . $labels[$formType] . ' from ' . preg_replace('/[\r\n]+/', ' ', $name);
-$headers = [
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'From: ' . ($config['from_name'] ?? 'ICSS Website') . ' <' . $fromEmail . '>',
-    'Reply-To: ' . $name . ' <' . $email . '>',
-    'X-Mailer: PHP/' . PHP_VERSION,
-];
-
-if (!mail($recipient, $subject, implode("\r\n", $lines), implode("\r\n", $headers))) {
-    error_log('ICSS website mail() returned false for ' . $formType . ' form.');
+require_once __DIR__ . '/smtp-mailer.php';
+try {
+    (new SmtpMailer($smtp))->send(
+        $fromEmail,
+        $config['from_name'] ?? 'ICSS Website',
+        $recipient,
+        $email,
+        $name,
+        $subject,
+        implode("\r\n", $lines)
+    );
+} catch (Throwable $exception) {
+    error_log('ICSS SMTP delivery failed: ' . $exception->getMessage());
     respond(502, false, 'Your enquiry could not be sent. Please try again or contact ICSS by phone.');
 }
 
