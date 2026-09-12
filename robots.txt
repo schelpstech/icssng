@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /send-mail.php
+Disallow: /mail-config.php
+Disallow: /smtp-mailer.php
+Disallow: /tests/
+
+Sitemap: https://icss.ng/sitemap.xml

@@ -1,0 +1,14 @@
+{
+  "name": "The Institute of Criminology and Strategic Studies",
+  "short_name": "ICSS",
+  "description": "Professional training, research, membership, and certification in criminology and strategic security studies.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#071a35",
+  "icons": [
+    {"src":"/assets/images/android-chrome-192x192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/assets/images/android-chrome-512x512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

@@ -1,5 +1,7 @@
 Options -Indexes
 
+AddType application/manifest+json .webmanifest
+
 <FilesMatch "^(\.env(?:\..*)?|mail-config\.php|smtp-mailer\.php)$">
   Require all denied
 </FilesMatch>
