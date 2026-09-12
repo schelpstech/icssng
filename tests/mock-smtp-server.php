@@ -6,7 +6,7 @@ if ($server === false) {
     fwrite(STDERR, "Mock SMTP server failed: {$error}\n");
     exit(1);
 }
-$client = stream_socket_accept($server, 15);
+$client = stream_socket_accept($server, 60);
 if ($client === false) {
     fclose($server);
     exit(2);
@@ -14,6 +14,7 @@ if ($client === false) {
 
 fwrite($client, "220 mock.icss.local ESMTP ready\r\n");
 $inData = false;
+$expectedRecipient = getenv('ICSS_EXPECT_RCPT') ?: '';
 while (($line = fgets($client)) !== false) {
     $command = rtrim($line, "\r\n");
     if ($inData) {
@@ -25,6 +26,8 @@ while (($line = fgets($client)) !== false) {
     }
     if (str_starts_with($command, 'EHLO ')) {
         fwrite($client, "250-mock.icss.local\r\n250 8BITMIME\r\n");
+    } elseif (str_starts_with($command, 'RCPT TO:') && $expectedRecipient !== '' && stripos($command, '<' . $expectedRecipient . '>') === false) {
+        fwrite($client, "550 unexpected recipient\r\n");
     } elseif (str_starts_with($command, 'MAIL FROM:') || str_starts_with($command, 'RCPT TO:')) {
         fwrite($client, "250 2.1.0 accepted\r\n");
     } elseif ($command === 'DATA') {

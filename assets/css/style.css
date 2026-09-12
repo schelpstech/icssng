@@ -129,17 +129,16 @@ section {
   color: var(--white);
 }
 
-.brand-mark {
-  width: 54px;
+.brand-logo {
+  width: 64px;
   height: 54px;
-  flex: 0 0 54px;
-  display: grid;
-  place-items: center;
-  color: var(--navy);
-  background: var(--gold);
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 50%;
-  font-weight: 900;
+  flex: 0 0 64px;
+  display: block;
+  object-fit: contain;
+  padding: 3px;
+  background: #eef5ef;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 8px;
 }
 
 .brand-text {
@@ -953,6 +952,16 @@ section {
   font-weight: 900;
 }
 
+.footer-logo {
+  width: 78px;
+  height: auto;
+  display: block;
+  padding: 4px;
+  object-fit: contain;
+  background: #eef5ef;
+  border-radius: 8px;
+}
+
 .site-footer h2 {
   color: var(--white);
   font-size: 1rem;
@@ -1056,11 +1065,10 @@ section {
     font-size: 0.82rem;
   }
 
-  .brand-mark {
-    width: 48px;
+  .brand-logo {
+    width: 58px;
     height: 48px;
-    flex-basis: 48px;
-    font-size: 0.86rem;
+    flex-basis: 58px;
   }
 
   .hero-section {

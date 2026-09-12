@@ -48,10 +48,10 @@ $email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAI
 $phone = $clean('phone', 40);
 $message = $clean('message', 3000);
 
-if (!in_array($formType, ['registration', 'contact'], true)) {
+if (!in_array($formType, ['registration', 'contact', 'event_registration'], true)) {
     respond(422, false, 'The form type is invalid.');
 }
-if (mb_strlen($name) < 2 || $email === false || mb_strlen($message) < 3) {
+if (mb_strlen($name) < 2 || $email === false || ($formType !== 'event_registration' && mb_strlen($message) < 3)) {
     respond(422, false, 'Please provide your name, a valid email address, and your message.');
 }
 if ($formType === 'registration' && $phone === '') {
@@ -59,7 +59,10 @@ if ($formType === 'registration' && $phone === '') {
 }
 
 $config = require __DIR__ . '/mail-config.php';
-$recipient = filter_var($config['recipient'] ?? '', FILTER_VALIDATE_EMAIL);
+$recipientAddress = $formType === 'event_registration'
+    ? 'registration@icss.ng'
+    : ($config['recipient'] ?? '');
+$recipient = filter_var($recipientAddress, FILTER_VALIDATE_EMAIL);
 $fromEmail = filter_var($config['from_email'] ?? '', FILTER_VALIDATE_EMAIL);
 $smtp = $config['smtp'] ?? [];
 $validEncryption = in_array($smtp['encryption'] ?? '', ['tls', 'ssl', 'none'], true);
@@ -76,6 +79,7 @@ if ($recipient === false || $fromEmail === false || !$validSmtp) {
 $labels = [
     'registration' => 'Registration Enquiry',
     'contact' => 'Website Contact Message',
+    'event_registration' => 'Security Futures 2026 Registration',
 ];
 $lines = [
     $labels[$formType],
@@ -93,9 +97,24 @@ if ($formType === 'registration') {
     $lines[] = 'Membership interest: ' . $interest;
     $lines[] = 'Preferred programme: ' . $programme;
 }
+if ($formType === 'event_registration') {
+    $organisation = $clean('organisation', 160);
+    $jobTitle = $clean('job_title', 120);
+    $participantCategory = $clean('participant_category', 40);
+    $attendanceMode = $clean('attendance_mode', 20);
+    $allowedCategories = ['International Participant', 'Local Participant', 'Student'];
+    $allowedModes = ['In person', 'Virtual'];
+    if ($phone === '' || $organisation === '' || !in_array($participantCategory, $allowedCategories, true) || !in_array($attendanceMode, $allowedModes, true)) {
+        respond(422, false, 'Please complete all required event registration fields.');
+    }
+    $lines[] = 'Organisation/Institution: ' . $organisation;
+    $lines[] = 'Job title/Programme: ' . ($jobTitle ?: 'Not supplied');
+    $lines[] = 'Participant category: ' . $participantCategory;
+    $lines[] = 'Attendance mode: ' . $attendanceMode;
+}
 $lines[] = '';
 $lines[] = 'Message:';
-$lines[] = $message;
+$lines[] = $message !== '' ? $message : 'None supplied';
 $lines[] = '';
 $lines[] = 'Submitted: ' . date(DATE_RFC2822);
 $lines[] = 'IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'Unknown');
@@ -118,7 +137,9 @@ try {
 }
 
 $_SESSION['icss_last_form'] = $now;
-$successMessage = $formType === 'registration'
-    ? 'Thank you. Your registration enquiry has been sent to ICSS.'
-    : 'Thank you. Your message has been sent to ICSS.';
+$successMessage = match ($formType) {
+    'registration' => 'Thank you. Your registration enquiry has been sent to ICSS.',
+    'event_registration' => 'Thank you. Your Security Futures 2026 registration has been sent to ICSS.',
+    default => 'Thank you. Your message has been sent to ICSS.',
+};
 respond(200, true, $successMessage);
