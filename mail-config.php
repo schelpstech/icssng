@@ -40,6 +40,7 @@ $env = static function (string $name, string $default = ''): string {
 
 return [
     'recipient' => $env('ICSS_CONTACT_EMAIL'),
+    'contact_copy' => $env('ICSS_CONTACT_COPY_EMAIL', 'icssresponse@gmail.com'),
     'from_email' => $env('ICSS_FROM_EMAIL'),
     'from_name' => $env('ICSS_FROM_NAME', 'ICSS Website'),
     'smtp' => [

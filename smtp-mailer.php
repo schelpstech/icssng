@@ -12,7 +12,7 @@ final class SmtpMailer
         $this->config = $config;
     }
 
-    public function send(string $fromEmail, string $fromName, string $toEmail, string $replyEmail, string $replyName, string $subject, string $body): void
+    public function send(string $fromEmail, string $fromName, string $toEmail, string $replyEmail, string $replyName, string $subject, string $body, ?string $blindCopy = null): void
     {
         $this->connect();
         try {
@@ -36,6 +36,9 @@ final class SmtpMailer
 
             $this->command('MAIL FROM:<' . $fromEmail . '>', [250]);
             $this->command('RCPT TO:<' . $toEmail . '>', [250, 251]);
+            if ($blindCopy !== null && strcasecmp($blindCopy, $toEmail) !== 0) {
+                $this->command('RCPT TO:<' . $blindCopy . '>', [250, 251]);
+            }
             $this->command('DATA', [354]);
 
             $message = $this->buildMessage($fromEmail, $fromName, $toEmail, $replyEmail, $replyName, $subject, $body);

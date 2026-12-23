@@ -70,17 +70,69 @@
     revealItems.forEach((item) => item.classList.add("is-visible"));
   }
 
+  // Let the first question establish the PHP session before another form requests one.
+  let questionQueue = Promise.resolve();
   document.querySelectorAll("[data-form]").forEach((form) => {
+    const status = form.querySelector("[data-form-status]");
+    const submitButton = form.querySelector('[type="submit"]');
+    const question = form.querySelector("[data-question]");
+    const retry = form.querySelector("[data-retry]");
+    const answer = form.elements.namedItem("answer");
+
+    async function loadQuestion() {
+      submitButton.disabled = true;
+      retry.hidden = true;
+      answer.disabled = true;
+      answer.value = "";
+      question.textContent = "Loading spam check…";
+      try {
+        const url = new URL(form.action);
+        url.searchParams.set("challenge", form.dataset.form);
+        const request = questionQueue.then(() => fetch(url, { cache: "no-store" }));
+        questionQueue = request.catch(() => {});
+        const response = await request;
+        const data = await response.json();
+        if (!response.ok || !data.id || !data.question) {
+          throw new Error("Missing question");
+        }
+        form.elements.namedItem("challenge_id").value = data.id;
+        question.textContent = data.question;
+        answer.disabled = false;
+        submitButton.disabled = false;
+      } catch {
+        question.textContent = "Could not load the spam check.";
+        retry.hidden = false;
+      }
+    }
+
+    if (question) {
+      retry.addEventListener("click", loadQuestion);
+      submitButton.disabled = true;
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) {
+            observer.disconnect();
+            loadQuestion();
+          }
+        }, { rootMargin: "400px" });
+        observer.observe(form);
+      } else {
+        loadQuestion();
+      }
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (submitButton.disabled) {
+        return;
+      }
       form.classList.add("was-validated");
 
       if (!form.checkValidity()) {
+        form.querySelector(":invalid")?.focus();
         return;
       }
 
-      const status = form.querySelector("[data-form-status]");
-      const submitButton = form.querySelector('[type="submit"]');
       const originalButtonHtml = submitButton?.innerHTML;
 
       if (status) {
@@ -119,9 +171,14 @@
         }
       } finally {
         if (submitButton) {
-          submitButton.disabled = false;
           submitButton.innerHTML = originalButtonHtml;
           refreshIcons();
+          if (question) {
+            form.classList.remove("was-validated");
+            loadQuestion();
+          } else {
+            submitButton.disabled = false;
+          }
         }
       }
     });

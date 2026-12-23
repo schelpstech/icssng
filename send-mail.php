@@ -12,11 +12,6 @@ function respond(int $status, bool $success, string $message): never
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Allow: POST');
-    respond(405, false, 'This endpoint accepts form submissions only.');
-}
-
 $sameHost = static function (): bool {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($origin === '') {
@@ -29,6 +24,26 @@ $sameHost = static function (): bool {
 
 if (!$sameHost()) {
     respond(403, false, 'The form origin could not be verified.');
+}
+
+$enquiryForms = ['contact', 'registration'];
+$challengeForm = $_GET['challenge'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && in_array($challengeForm, $enquiryForms, true)) {
+    session_start();
+    $id = bin2hex(random_bytes(16));
+    $left = random_int(1, 9);
+    $right = random_int(1, 9);
+    // Keep a small number of independent questions for visitors with multiple tabs.
+    $questions = array_slice($_SESSION['icss_questions'] ?? [], -4, null, true);
+    $questions[$id] = ['form' => $challengeForm, 'sum' => $left + $right, 'expires' => time() + 900];
+    $_SESSION['icss_questions'] = $questions;
+    echo json_encode(['id' => $id, 'question' => "What is $left + $right?"]);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: GET, POST');
+    respond(405, false, 'Please submit the form using POST.');
 }
 
 if (trim((string) ($_POST['website'] ?? '')) !== '') {
@@ -48,14 +63,36 @@ $email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAI
 $phone = $clean('phone', 40);
 $message = $clean('message', 3000);
 
-if (!in_array($formType, ['registration', 'contact', 'event_registration'], true)) {
+$isEnquiry = in_array($formType, $enquiryForms, true);
+if (!$isEnquiry && $formType !== 'event_registration') {
     respond(422, false, 'The form type is invalid.');
 }
 if (mb_strlen($name) < 2 || $email === false || ($formType !== 'event_registration' && mb_strlen($message) < 3)) {
     respond(422, false, 'Please provide your name, a valid email address, and your message.');
 }
-if ($formType === 'registration' && $phone === '') {
-    respond(422, false, 'Please provide your phone number.');
+if ($isEnquiry) {
+    $id = $_POST['challenge_id'] ?? '';
+    $answer = $_POST['answer'] ?? '';
+    $question = is_string($id) ? ($_SESSION['icss_questions'][$id] ?? null) : null;
+    if (($question['form'] ?? null) !== $formType || $question['expires'] <= $now) {
+        respond(422, false, 'The spam check is missing or expired. Please answer the new question.');
+    }
+    unset($_SESSION['icss_questions'][$id]);
+    if (!is_string($answer) || trim($answer) !== (string) $question['sum']) {
+        respond(422, false, 'The sum was incorrect. Please answer the new question and send again.');
+    }
+}
+if ($formType === 'registration') {
+    $interest = $clean('membership_interest', 80);
+    $programme = $clean('preferred_programme', 100);
+    $grades = ['Student Member', 'Graduate Member', 'Associate Member', 'Full Member', 'Fellow'];
+    $programmes = ['Certificate', 'Diploma', 'Higher/Advanced Diploma', 'Postgraduate Programmes', 'Masters Programmes'];
+    if ($phone === '') {
+        respond(422, false, 'Please provide your phone number.');
+    }
+    if (!in_array($interest, $grades, true) || !in_array($programme, $programmes, true)) {
+        respond(422, false, 'Please select a listed membership grade and preferred programme.');
+    }
 }
 
 $config = require __DIR__ . '/mail-config.php';
@@ -63,6 +100,7 @@ $recipientAddress = $formType === 'event_registration'
     ? 'registration@icss.ng'
     : ($config['recipient'] ?? '');
 $recipient = filter_var($recipientAddress, FILTER_VALIDATE_EMAIL);
+$blindCopy = $isEnquiry ? filter_var($config['contact_copy'], FILTER_VALIDATE_EMAIL) : null;
 $fromEmail = filter_var($config['from_email'] ?? '', FILTER_VALIDATE_EMAIL);
 $smtp = $config['smtp'] ?? [];
 $validEncryption = in_array($smtp['encryption'] ?? '', ['tls', 'ssl', 'none'], true);
@@ -71,7 +109,7 @@ $validSmtp = !empty($smtp['host'])
     && ($smtp['port'] ?? 0) <= 65535
     && $validEncryption
     && (empty($smtp['auth']) || (!empty($smtp['username']) && !empty($smtp['password'])));
-if ($recipient === false || $fromEmail === false || !$validSmtp) {
+if ($recipient === false || $blindCopy === false || $fromEmail === false || !$validSmtp) {
     error_log('ICSS SMTP configuration is incomplete or invalid. Check the ICSS_* values in .env.');
     respond(503, false, 'Email delivery is being configured. Please contact ICSS by phone for immediate assistance.');
 }
@@ -89,11 +127,6 @@ $lines = [
     'Phone: ' . ($phone ?: 'Not supplied'),
 ];
 if ($formType === 'registration') {
-    $interest = $clean('membership_interest', 80);
-    $programme = $clean('preferred_programme', 100);
-    if ($interest === '' || $programme === '') {
-        respond(422, false, 'Please select your membership interest and preferred programme.');
-    }
     $lines[] = 'Membership interest: ' . $interest;
     $lines[] = 'Preferred programme: ' . $programme;
 }
@@ -129,7 +162,8 @@ try {
         $email,
         $name,
         $subject,
-        implode("\r\n", $lines)
+        implode("\r\n", $lines),
+        $blindCopy
     );
 } catch (Throwable $exception) {
     error_log('ICSS SMTP delivery failed: ' . $exception->getMessage());

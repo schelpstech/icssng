@@ -6,6 +6,7 @@ $config = require __DIR__ . '/../mail-config.php';
 
 $expected = [
     $config['recipient'] === 'enquiries@example.org',
+    $config['contact_copy'] === 'icssresponse@gmail.com',
     $config['from_email'] === 'website@example.org',
     $config['from_name'] === 'ICSS Website Test',
     $config['smtp']['host'] === '127.0.0.1',

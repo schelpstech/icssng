@@ -158,6 +158,7 @@ section {
 }
 
 .nav-toggle {
+  flex-shrink: 0;
   width: 46px;
   height: 46px;
   display: none;
@@ -196,7 +197,7 @@ section {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0.55rem 0.72rem;
+  padding: 0.55rem 0.48rem;
   color: rgba(255, 255, 255, 0.86);
   border-radius: 6px;
   font-size: 0.9rem;
@@ -458,6 +459,50 @@ section {
   font-size: 0.9rem;
 }
 
+.leadership-section {
+  background: linear-gradient(115deg, var(--navy), var(--navy-2));
+}
+
+.leadership-section .section-kicker,
+.leadership-grid h3 span {
+  color: var(--gold);
+}
+
+.leadership-section h2,
+.leadership-grid h3 {
+  color: var(--white);
+}
+
+.leadership-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem 4rem;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.leadership-grid article {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--gold);
+}
+
+.leadership-grid h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  margin-bottom: 0.65rem;
+}
+
+.leadership-grid h3 span {
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  letter-spacing: 0.04em;
+}
+
+.leadership-grid p {
+  margin: 0;
+  color: #e0e7f0;
+}
+
 .icon-card-grid,
 .programme-grid,
 .contact-grid,
@@ -550,6 +595,11 @@ section {
 
 .membership-grid {
   grid-template-columns: repeat(2, 1fr);
+  align-items: start;
+}
+
+.membership-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .membership-card {
@@ -660,22 +710,25 @@ section {
 }
 
 .stage-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 0.6rem;
   margin: 1.4rem 0 1.7rem;
+  padding: 0;
+  list-style: decimal-leading-zero inside;
 }
 
-.stage-list span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 0.45rem 0.8rem;
+.stage-list li {
+  padding: 0.75rem 1rem;
   color: var(--navy);
-  background: var(--gold-soft);
-  border: 1px solid #f2d99f;
-  border-radius: 999px;
-  font-weight: 900;
+  background: var(--paper);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius);
+  font-weight: 800;
+}
+
+.stage-list li::marker {
+  color: #87600d;
+  font-variant-numeric: tabular-nums;
 }
 
 .exam-detail-grid {
@@ -688,7 +741,29 @@ section {
 }
 
 .fee-layout {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.registration-fee {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding: 1.25rem;
+  background: var(--gold-soft);
+  border-radius: var(--radius);
+}
+
+.registration-fee h3 {
+  margin: 0 auto 0 0;
+  line-height: 1.4;
+}
+
+.registration-fee strong {
+  font-size: 1.6rem;
+  color: var(--navy);
 }
 
 .fee-block {
@@ -703,7 +778,6 @@ section {
 }
 
 .fee-table {
-  min-width: 460px;
   margin: 0;
 }
 
@@ -714,8 +788,13 @@ section {
 
 .fee-table th,
 .fee-table td {
-  padding: 0.95rem 1.1rem;
+  padding: 0.95rem clamp(0.6rem, 2.5vw, 1.1rem);
   vertical-align: middle;
+}
+
+.fee-table :is(th, td):last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .fee-table td:last-child {
@@ -821,6 +900,24 @@ section {
 
 .form-field textarea {
   resize: vertical;
+}
+
+.spam-check {
+  padding: 1rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+}
+
+.spam-check input {
+  max-width: 7rem;
+}
+
+.spam-check button {
+  color: var(--navy);
+  background: transparent;
+  border: 0;
+  padding: 0.5rem 0;
+  text-decoration: underline;
 }
 
 .form-field input:focus,
@@ -1015,6 +1112,19 @@ section {
   transform: translateY(0);
 }
 
+/* Float the shortcut only when there is room beside the content. */
+@media (max-width: 1439.98px) {
+  .scroll-top {
+    position: static;
+    margin: 0 auto;
+    box-shadow: none;
+  }
+
+  .site-footer {
+    padding-bottom: 1rem;
+  }
+}
+
 @media (max-width: 1199.98px) {
   .nav-toggle {
     display: grid;
@@ -1022,7 +1132,9 @@ section {
 
   .nav-links {
     position: absolute;
-    top: var(--header-height);
+    top: 100%;
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
     right: 1rem;
     left: 1rem;
     display: none;
@@ -1119,8 +1231,17 @@ section {
   .quick-grid,
   .about-icons,
   .programme-grid,
+  .leadership-grid,
   .objectives-grid {
     grid-template-columns: 1fr;
+  }
+
+  .leadership-grid {
+    gap: 1.75rem;
+  }
+
+  .registration-fee .btn {
+    width: 100%;
   }
 
   .quick-item {
@@ -1136,16 +1257,38 @@ section {
     grid-template-columns: 1fr;
   }
 
+  .contact-card {
+    min-height: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    padding: 1rem;
+  }
+
+  .contact-card svg {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .contact-card h3 {
+    margin-bottom: 0.4rem;
+  }
+
+  .contact-grid {
+    margin-bottom: 0;
+  }
+
+  .contact-lower {
+    --bs-gutter-y: 1.5rem;
+    margin-top: 0;
+  }
+
   .map-panel {
-    min-height: 340px;
+    display: none;
   }
 
-  .marker-one {
-    left: 8%;
-  }
-
-  .marker-two {
-    right: 8%;
+  .btn-whatsapp {
+    margin-top: 0;
   }
 }
 
